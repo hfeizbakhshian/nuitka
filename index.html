@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>راهنمای جامع Nuitka</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.8;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        section {
+            margin-bottom: 50px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            right: 0;
+            width: 100px;
+            height: 3px;
+            background: #764ba2;
+        }
+
+        h3 {
+            color: #764ba2;
+            font-size: 1.5em;
+            margin: 30px 0 15px 0;
+            padding-right: 15px;
+            border-right: 4px solid #764ba2;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .executive-summary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .executive-summary h2 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+
+        .executive-summary h2::after {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .key-findings {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            color: white;
+        }
+
+        .key-findings h3 {
+            color: white;
+            border-right-color: rgba(255,255,255,0.5);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-right: 5px solid #fa709a;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+            transition: background 0.3s ease;
+        }
+
+        code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: linear-gradient(90deg, rgba(102,126,234,0.1) 0%, transparent 100%);
+            border-right: 4px solid #667eea;
+            border-radius: 5px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .feature-list li:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.2);
+        }
+
+        .feature-list li strong {
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        footer {
+            background: #2d2d2d;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+        }
+
+        .conclusion {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .conclusion h2 {
+            color: #d9534f;
+            border-bottom-color: #d9534f;
+        }
+
+        .conclusion h2::after {
+            background: #f0ad4e;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+
+            header {
+                padding: 40px 20px;
+            }
+        }
+
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .scroll-top:hover {
+            transform: translateY(-5px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 5px 5px 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>راهنمای جامع Nuitka</h1>
+            <p class="subtitle">از استقرار تا امنیت</p>
+        </header>
+
+        <div class="content">
+            <section class="executive-summary">
+                <h2>خلاصه اجرایی: نگاهی استراتژیک به Nuitka برای استقرار حرفه‌ای پایتون</h2>
+                <p>این گزارش یک ارزیابی جامع از Nuitka، یک کامپایلر سورس-به-سورس برای پایتون، ارائه می‌دهد. در این گزارش، ارزش پیشنهادی اصلی این ابزار تحلیل می‌شود که فراتر از بهبود صرف عملکرد، دو چالش حیاتی در توسعه نرم‌افزار حرفه‌ای را هدف قرار می‌دهد: <strong>ایجاد بسته‌های اجرایی قدرتمند و بدون وابستگی</strong>، و <strong>حفاظت از مالکیت معنوی (IP) در برابر مهندسی معکوس</strong>.</p>
+
+                <div class="key-findings">
+                    <h3>یافته‌های کلیدی</h3>
+                    <p>قدرت اصلی Nuitka در توانایی آن برای تبدیل برنامه‌های پایتون به فایل‌های اجرایی بومی (Native) واقعی نهفته است که به طور اساسی پارادایم‌های توزیع و امنیت پایتون را تغییر می‌دهد. در حالی که افزایش عملکرد یک مزیت قابل توجه است، بزرگترین ارزش تجاری آن در ساده‌سازی استقرار و حفاظت از مالکیت معنوی یافت می‌شود.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>بخش ۱: ارزش پیشنهادی اصلی: استقرار و حفاظت از مالکیت معنوی</h2>
+
+                <h3>۱.۱. توزیع یکپارچه برنامه: پایان دوران "روی سیستم من کار می‌کند"</h3>
+                <p>یکی از بزرگترین چالش‌ها در توزیع نرم‌افزارهای پایتون، مدیریت وابستگی‌ها در سیستم کاربر نهایی است. Nuitka این مشکل را با کامپایل کردن یک برنامه پایتون و تمام وابستگی‌های آن در یک فایل اجرایی واحد (<code>--onefile</code>) یا یک پوشه مستقل (<code>--standalone</code>) حل می‌کند.</p>
+
+                <div class="highlight-box">
+                    <p><strong>نکته مهم:</strong> این رویکرد نیاز به نصب نسخه خاصی از پایتون یا هرگونه پکیج مورد نیاز توسط کاربر نهایی را از بین می‌برد و فرآیند توزیع و نصب را به شدت ساده می‌کند.</p>
+                </div>
+
+                <ul class="feature-list">
+                    <li><strong>--standalone:</strong> یک پوشه توزیع ایجاد می‌کند که شامل فایل اجرایی و تمام کتابخانه‌های لازم (فایل‌های .so، .dll، .pyd) است.</li>
+                    <li><strong>--onefile:</strong> تمام محتویات را در یک فایل واحد بسته‌بندی می‌کند که در زمان اجرا، خود را در یک مکان موقت باز می‌کند.</li>
+                </ul>
+
+                <h3>۱.۲. تقویت مالکیت معنوی: فراتر از مبهم‌سازی، به سوی کامپایل واقعی</h3>
+                <p>ابزارهای توزیع استاندارد مانند PyInstaller، اسکریپت‌های پایتون را به صورت بایت‌کد (.pyc) در کنار یک مفسر بسته‌بندی می‌کنند. این بایت‌کد به راحتی قابل دیکامپایل شدن به کد منبع پایتون خوانا برای انسان است و در نتیجه، حفاظت بسیار کمی از مالکیت معنوی ارائه می‌دهد.</p>
+
+                <p><strong>رویکرد Nuitka اساساً متفاوت است:</strong> این ابزار کد پایتون را به زبان C ترجمه (Transpile) می‌کند و سپس این کد C به کد ماشین بومی کامپایل می‌شود. اگرچه هر فایل باینری از نظر تئوری قابل مهندسی معکوس است، اما تبدیل کد ماشین به منطق سطح بالای پایتون برای اکثر مهاجمان بسیار دشوار و غیرعملی است و یک لایه قدرتمند برای حفاظت از IP فراهم می‌کند.</p>
+
+                <h3>۱.۳. Nuitka Commercial: امنیت و راحتی در سطح سازمانی</h3>
+                <p>نسخه تجاری Nuitka ویژگی‌هایی را ارائه می‌دهد که نگرانی‌های امنیتی حیاتی برای برنامه‌های سازمانی را برطرف می‌کند:</p>
+
+                <ul class="feature-list">
+                    <li><strong>حفاظت از داده‌های ثابت جاسازی شده:</strong> پلاگین تجاری data-hiding از رمزنگاری Whitebox برای رمزگذاری ثابت‌های رشته‌ای (مانند کلیدهای API یا رمزهای عبور) استفاده می‌کند.</li>
+                    <li><strong>امن‌سازی فایل‌های داده:</strong> فایل‌های داده (مانند فایل‌های QML، گواهی‌ها) می‌توانند مستقیماً در فایل اجرایی جاسازی و رمزگذاری شوند.</li>
+                    <li><strong>عیب‌یابی امن در محیط مشتری:</strong> ویژگی Traceback Encryption اجازه می‌دهد تا گزارش‌های خطا از برنامه‌های مستقر شده رمزگذاری شوند.</li>
+                    <li><strong>ویژگی‌های تکمیلی:</strong> پلاگین‌هایی برای نیازهای تخصصی مانند استقرار آسان یک برنامه به عنوان یک سرویس ویندوز (Windows Service).</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>بخش ۲: تحلیل عملکرد: فراتر از تفسیر</h2>
+
+                <h3>۲.۱. مزیت معماری و تکنیک‌های بهینه‌سازی</h3>
+                <p>منبع اصلی افزایش عملکرد Nuitka، حذف حلقه اصلی مفسر CPython (حلقه "eval") است. به جای تفسیر بایت‌کد به صورت دستور به دستور، Nuitka کد ماشین بومی و بهینه‌سازی شده را اجرا می‌کند.</p>
+
+                <div class="highlight-box">
+                    <h4>تکنیک‌های بهینه‌سازی Nuitka:</h4>
+                    <ul class="feature-list">
+                        <li><strong>Constant Folding and Propagation:</strong> پیش‌محاسبه عبارات با مقادیر ثابت در زمان کامپایل</li>
+                        <li><strong>Built-in Call Prediction:</strong> بهینه‌سازی فراخوانی توابع داخلی با جایگزینی آن‌ها با معادل‌های سطح C</li>
+                        <li><strong>Type Inference:</strong> استنتاج نوع پیشرفته برای جلوگیری از استفاده از اشیاء عمومی پایتون</li>
+                    </ul>
+                </div>
+
+                <h3>۲.۲. بررسی عمیق بنچمارک‌ها: Nuitka در برابر CPython و Cython</h3>
+
+                <h4>در برابر CPython:</h4>
+                <p>Nuitka به طور مداوم عملکرد بهتری نسبت به CPython استاندارد در کدهای خالص پایتون دارد. بنچمارک‌ها افزایش سرعتی از متوسط (10-20% برای برنامه‌های سنگین I/O) تا قابل توجه (2 تا 4 برابر برای منطق‌های وابسته به CPU) را نشان می‌دهند.</p>
+
+                <h4>در برابر Cython:</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>دسته‌بندی بنچمارک</th>
+                            <th>وظایف نمونه</th>
+                            <th>برنده از نظر زمان CPU</th>
+                            <th>نکته کلیدی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>الگوریتمی/عددی</td>
+                            <td>n-body, fib50, iobench</td>
+                            <td>Cython (با اختلاف زیاد)</td>
+                            <td>تایپ استاتیک Cython برای پردازش عددی خام برتر است</td>
+                        </tr>
+                        <tr>
+                            <td>منطق عمومی</td>
+                            <td>meteor-contest</td>
+                            <td>Nuitka</td>
+                            <td>Nuitka در بهینه‌سازی جریان کنترل استاندارد پایتون برتری دارد</td>
+                        </tr>
+                        <tr>
+                            <td>ترکیبی/پیچیده</td>
+                            <td>chameneos-redux, richards</td>
+                            <td>قابل مقایسه</td>
+                            <td>در برنامه‌های پیچیده، تفاوت عملکرد می‌تواند ناچیز باشد</td>
+                        </tr>
+                        <tr>
+                            <td>مصرف حافظه</td>
+                            <td>fasta, n-body</td>
+                            <td>Cython (عموماً کمتر)</td>
+                            <td>Nuitka سربار حافظه بیشتری به دلیل حفظ ساختارهای سازگاری CPython دارد</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="highlight-box">
+                    <p><strong>نتیجه‌گیری مهم:</strong> Nuitka و Cython ابزارهای مکمل یکدیگر هستند. از Nuitka برای کامپایل کل برنامه برای بهبود عمومی و توزیع استفاده کنید، در حالی که Cython باید به صورت جراحی بر روی "حلقه‌های داغ" خاص و حیاتی از نظر عملکرد به کار گرفته شود.</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>بخش ۳: بررسی فنی عمیق: زیر کاپوت</h2>
+
+                <h3>۳.۱. خط لوله کامپایل: از پایتون تا کد بومی</h3>
+                <ul class="feature-list">
+                    <li><strong>تجزیه و تولید AST:</strong> Nuitka کد منبع پایتون را تجزیه کرده و یک درخت نحو انتزاعی (AST) ایجاد می‌کند</li>
+                    <li><strong>تولید کد C:</strong> AST را پیمایش کرده و ساختارهای پایتون را به کد C معادل ترجمه می‌کند</li>
+                    <li><strong>کامپایل و پیوند C:</strong> یک کامپایلر استاندارد C/C++ (GCC، Clang یا MSVC) را فراخوانی می‌کند</li>
+                </ul>
+
+                <h3>۳.۲. وابستگی به CPython: یک شمشیر دو لبه</h3>
+                <p>Nuitka زبان پایتون را از نو پیاده‌سازی نمی‌کند. این ابزار به پیاده‌سازی موجود CPython (libpython) برای مدیریت بخش‌های پیچیده و پویای زبان متکی است. این ادغام عمیق دلیل سازگاری بسیار بالای Nuitka است.</p>
+
+                <div class="highlight-box">
+                    <p><strong>مصالحه اساسی:</strong> Nuitka سازگاری کامل را به قیمت عملکرد نهایی انتخاب می‌کند. این آن را به یک کامپایلر "سازگاری-اول" تبدیل می‌کند که خطر معرفی باگ‌های مختص کامپایلر بسیار کم است.</p>
+                </div>
+
+                <h3>۳.۳. نیازمندی‌های سیستمی و محیطی</h3>
+                <ul class="feature-list">
+                    <li><span class="badge">نسخه‌های پایتون</span> 2.6/2.7 تا 3.4-3.13</li>
+                    <li><span class="badge">پیاده‌سازی پایتون</span> CPython یا Anaconda</li>
+                    <li><span class="badge">کامپایلر C</span> C11/C++03 سازگار (GCC 5.1+, Clang, MSVC 2022+)</li>
+                    <li><span class="badge">سیستم‌عامل‌ها</span> Windows, macOS, Linux, FreeBSD</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>بخش ۴: راهنمای پیاده‌سازی عملی</h2>
+
+                <h3>۴.۱. شروع کار: نصب و دستورات اصلی</h3>
+
+                <h4>نصب:</h4>
+                <pre><code>python -m pip install -U nuitka</code></pre>
+
+                <h4>کامپایل پایه (حالت شتاب‌دهی):</h4>
+                <pre><code>python -m nuitka my_script.py</code></pre>
+
+                <h4>پوشه مستقل:</h4>
+                <pre><code>python -m nuitka --standalone my_app.py</code></pre>
+
+                <h4>فایل اجرایی تک‌فایلی:</h4>
+                <pre><code>python -m nuitka --onefile my_app.py</code></pre>
+
+                <h4>غیرفعال کردن کنسول (برای برنامه‌های گرافیکی):</h4>
+                <pre><code>python -m nuitka --standalone --disable-console my_gui_app.py</code></pre>
+
+                <h3>۴.۲. پیکربندی پیشرفته ساخت</h3>
+                <p>استفاده مؤثر از Nuitka نیازمند تغییر از "ذهنیت توسعه‌دهنده" به "ذهنیت مهندس ساخت" است. این شامل تعریف صریح تمام وابستگی‌ها، از جمله فایل‌های داده غیرکدی و DLLها است.</p>
+
+                <ul class="feature-list">
+                    <li><strong>وابستگی‌های ضمنی و پلاگین‌ها:</strong> <code>--enable-plugin=tk-inter</code> یا <code>--enable-plugin=pyside6</code></li>
+                    <li><strong>گنجاندن دستی ماژول‌ها:</strong> <code>--include-module=some.module</code></li>
+                    <li><strong>گنجاندن فایل‌های داده:</strong> <code>--include-package-data</code> و <code>--include-data-files</code></li>
+                    <li><strong>پیکربندی YAML:</strong> فایل <code>nuitka-package.config.yml</code> برای پروژه‌های پیچیده</li>
+                </ul>
+
+                <h3>۴.۳. ادغام Nuitka در خطوط لوله CI/CD با GitHub Actions</h3>
+                <p>Nuitka-Action رسمی در GitHub Marketplace راهی ساده برای خودکارسازی ساخت‌ها فراهم می‌کند:</p>
+
+                <pre><code>jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v3
+      - name: Build with Nuitka
+        uses: Nuitka/Nuitka-Action@main
+        with:
+          script-name: my_app.py
+          standalone: true</code></pre>
+            </section>
+
+            <section>
+                <h2>بخش ۵: چالش‌ها، محدودیت‌ها و استراتژی‌های کاهش</h2>
+
+                <h3>۵.۱. پیمایش در مسائل رایج</h3>
+                <p>چالش‌های Nuitka علائم اصطکاک ذاتی بین دنیای پویا و استاتیک هستند. پایتون پویا است و واردات، مسیرها و وابستگی‌ها را در زمان اجرا حل می‌کند. Nuitka یک کامپایلر استاتیک است و باید همه چیز را در زمان کامپایل حل کند.</p>
+
+                <h3>۵.۲. راه‌حل‌های پیشگیرانه و کاهش</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>چالش</th>
+                            <th>علامت</th>
+                            <th>راه‌حل / پرچم خط فرمان</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>خطای حافظه کامپایلر C</td>
+                            <td>Internal compiler error, cannot allocate memory</td>
+                            <td>از کامپایلر 64 بیتی استفاده کنید. از <code>--low-memory</code> یا <code>--jobs=1</code> استفاده کنید</td>
+                        </tr>
+                        <tr>
+                            <td>تورم وابستگی</td>
+                            <td>زمان کامپایل بسیار طولانی؛ حجم زیاد فایل اجرایی</td>
+                            <td>از پلاگین anti-bloat مانند <code>--noinclude-setuptools-mode=nofollow</code> استفاده کنید</td>
+                        </tr>
+                        <tr>
+                            <td>ماژول‌های گمشده</td>
+                            <td>ModuleNotFoundError در زمان اجرا</td>
+                            <td>از <code>--include-module=&lt;module_name&gt;</code> استفاده کنید</td>
+                        </tr>
+                        <tr>
+                            <td>فایل‌های داده گمشده</td>
+                            <td>FileNotFoundError در زمان اجرا</td>
+                            <td>از <code>--include-data-files</code> یا <code>--include-package-data</code> استفاده کنید</td>
+                        </tr>
+                        <tr>
+                            <td>مسیرهای فایل نادرست</td>
+                            <td>برنامه نمی‌تواند دارایی‌های خود را پیدا کند</td>
+                            <td>از <code>os.path.dirname(sys.argv[0])</code> یا <code>__compiled__.containing_dir</code> استفاده کنید</td>
+                        </tr>
+                        <tr>
+                            <td>بمب فورک در ویندوز</td>
+                            <td>برنامه به طور بی‌پایان خود را اجرا می‌کند</td>
+                            <td>از گارد <code>if __name__ == "__main__":</code> استفاده کنید</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>بخش ۶: چشم‌انداز رقابتی و صدور مجوز</h2>
+
+                <h3>۶.۱. Nuitka در برابر بسته‌بندها (PyInstaller, cx_Freeze)</h3>
+                <ul class="feature-list">
+                    <li><strong>تفاوت اساسی:</strong> Nuitka یک کامپایلر است. PyInstaller و cx_Freeze بسته‌بند هستند</li>
+                    <li><strong>امنیت:</strong> Nuitka حفاظت قوی از IP ارائه می‌دهد. بسته‌بندها این کار را نمی‌کنند؛ بایت‌کد آن‌ها به راحتی دیکامپایل می‌شود</li>
+                    <li><strong>عملکرد:</strong> Nuitka افزایش عملکرد در زمان اجرا و راه‌اندازی بالقوه سریع‌تری را ارائه می‌دهد</li>
+                    <li><strong>سهولت استفاده:</strong> بسته‌بندها اغلب برای پروژه‌های ساده، آسان‌تر هستند</li>
+                </ul>
+
+                <h3>۶.۲. Nuitka در برابر کامپایلرهای عملکردی (Cython)</h3>
+                <ul class="feature-list">
+                    <li><strong>اهداف متفاوت:</strong> هدف اصلی Nuitka توزیع و سازگاری است. هدف اصلی Cython حداکثر سرعت اجرا است</li>
+                    <li><strong>تغییرات کد:</strong> Nuitka با کد پایتون بدون تغییر کار می‌کند. Cython نیاز به اعلان‌های نوع استاتیک دارد</li>
+                    <li><strong>مورد استفاده:</strong> از Nuitka برای کامپایل کل برنامه استفاده کنید. از Cython برای بازنویسی توابع حیاتی از نظر عملکرد استفاده کنید</li>
+                </ul>
+
+                <h3>۶.۳. صدور مجوز برای استفاده تجاری</h3>
+                <div class="highlight-box">
+                    <h4>Nuitka استاندارد (مجوز آپاچی 2.0):</h4>
+                    <ul class="feature-list">
+                        <li>می‌توانید از آن برای ایجاد برنامه‌های تجاری و منبع‌بسته استفاده کنید</li>
+                        <li>ملزم به انتشار کد منبع خود نیستید</li>
+                        <li>می‌توانید Nuitka را تغییر دهید، اما اگر نسخه تغییر یافته را توزیع کنید، باید تحت مجوز آپاچی 2.0 باشد</li>
+                    </ul>
+
+                    <h4>Nuitka Commercial:</h4>
+                    <p>محصول جداگانه با مجوز اختصاصی که دسترسی به پلاگین‌های فقط تجاری و پشتیبانی را فراهم می‌کند. هیچ محدودیتی بر روی برنامه‌هایی که با آن‌ها می‌سازید، اعمال نمی‌شود.</p>
+                </div>
+            </section>
+
+            <section class="conclusion">
+                <h2>نتیجه‌گیری و توصیه‌های استراتژیک</h2>
+
+                <h3>خلاصه یافته‌ها</h3>
+                <p>Nuitka یک کامپایلر پایتون بالغ، قدرتمند و بسیار سازگار است. ارزش استراتژیک اصلی آن در توانایی تولید فایل‌های اجرایی بومی، امن و با توزیع آسان نهفته است که به طور مؤثری مشکل دیرینه استقرار پایتون را حل می‌کند.</p>
+
+                <h3>توصیه‌های استراتژیک</h3>
+                <ul class="feature-list">
+                    <li><strong>Nuitka را به عنوان استاندارد پیش‌فرض برای برنامه‌های قابل توزیع اتخاذ کنید:</strong> برای هر پروژه‌ای که باید به عنوان یک برنامه مستقل به کاربران نهایی تحویل داده شود، Nuitka باید انتخاب پیش‌فرض باشد.</li>
+
+                    <li><strong>در تخصص فرآیند ساخت سرمایه‌گذاری کنید:</strong> زمانی را برای تیم توسعه برای یادگیری گزینه‌های پیکربندی پیشرفته Nuitka اختصاص دهید و یک "متخصص ساخت" در تیم تعیین کنید.</li>
+
+                    <li><strong>از ابزارهای عملکردی به صورت مکمل استفاده کنید:</strong> به استفاده از ابزارهای تخصصی مانند Cython یا NumPy برای بهینه‌سازی نقاط داغ محاسباتی ادامه دهید. از Nuitka برای کامپایل کل برنامه استفاده کنید.</li>
+
+                    <li><strong>Nuitka تجاری را برای پروژه‌های با ریسک بالا ارزیابی کنید:</strong> برای برنامه‌هایی که داده‌های حساس را مدیریت می‌کنند یا الزامات امنیتی سخت‌گیرانه‌ای دارند، یک ارزیابی رسمی از Nuitka تجاری انجام دهید.</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <p style="font-size: 1.1em; text-align: center; margin-top: 20px;"><strong>با ادغام Nuitka در زنجیره ابزار خود، می‌توانید با اطمینان از سرعت توسعه پایتون برای کلاس گسترده‌تری از نرم‌افزارهای حرفه‌ای بهره‌مند شوید و برنامه‌هایی امن‌تر، قوی‌تر و کاربرپسندتر ارائه دهید.</strong></p>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>راهنمای جامع Nuitka | از استقرار تا امنیت</p>
+            <p style="margin-top: 10px; opacity: 0.8;">این سند یک ارزیابی تکنیکی و استراتژیک از ابزار Nuitka است</p>
+        </footer>
+    </div>
+
+    <div class="scroll-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        ↑
+    </div>
+
+    <script>
+        // Smooth scroll animation for internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Show/hide scroll to top button
+        const scrollTopBtn = document.querySelector('.scroll-top');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                scrollTopBtn.style.display = 'flex';
+            } else {
+                scrollTopBtn.style.display = 'none';
+            }
+        });
+
+        // Initial hide
+        scrollTopBtn.style.display = 'none';
+
+        // Add animation to sections on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
